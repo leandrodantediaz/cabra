@@ -1,38 +1,55 @@
 .home-page {
-  min-height: 50vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(180deg, var(--pink-light) 0%, var(--pink-bg) 100%);
+  background: linear-gradient(180deg, var(--accent-beige) 0%, var(--pink-bg) 100%);
+  padding: 2rem 0 3rem;
 }
 
 .home-page__inner {
   text-align: center;
-  padding: 3rem 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
 }
 
 .home-page__logo {
-  width: 160px;
-  height: 160px;
-  border-radius: 50%;
-  margin: 0 auto 1.5rem;
-  object-fit: cover;
-  background: var(--white);
-  box-shadow: var(--shadow);
+  width: min(420px, 85vw);
+  height: auto;
+  margin: 0 auto;
 }
 
 .home-page h1 {
+  margin: 0;
+  font-size: clamp(2rem, 5vw, 3rem);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   color: var(--pink-darker);
-  font-size: 1.75rem;
-  margin: 0 0 0.5rem;
 }
 
 .home-page__tagline {
+  margin: 0;
   color: var(--text-muted);
-  margin: 0 0 2rem;
+  font-size: 1.1rem;
 }
 
-.home-page__cta {
-  font-size: 1rem;
-  padding: 0.85rem 2rem;
+.home-page__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: center;
+  margin-top: 0.75rem;
+}
+
+.home-page__tiktok {
+  margin-top: 1.5rem;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.home-page__tiktok iframe {
+  max-width: 100%;
+  border: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #111;
 }

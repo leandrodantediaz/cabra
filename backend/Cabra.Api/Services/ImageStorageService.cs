@@ -2,9 +2,7 @@ namespace Cabra.Api.Services;
 
 public class ImageStorageService(IWebHostEnvironment env)
 {
-    private readonly string _uploadPath = Path.Combine(env.WebRootPath, "uploads", "products");
-
-    public async Task<string> SaveProductImageAsync(IFormFile file)
+    public async Task<string> SaveImageAsync(IFormFile file, string folder)
     {
         var allowed = new[] { ".jpg", ".jpeg", ".png", ".webp" };
         var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
@@ -14,15 +12,22 @@ public class ImageStorageService(IWebHostEnvironment env)
         if (file.Length > 5 * 1024 * 1024)
             throw new InvalidOperationException("La imagen no puede superar 5 MB.");
 
-        Directory.CreateDirectory(_uploadPath);
+        var uploadPath = Path.Combine(env.WebRootPath, "uploads", folder);
+        Directory.CreateDirectory(uploadPath);
         var fileName = $"{Guid.NewGuid()}{ext}";
-        var fullPath = Path.Combine(_uploadPath, fileName);
+        var fullPath = Path.Combine(uploadPath, fileName);
 
         await using var stream = new FileStream(fullPath, FileMode.Create);
         await file.CopyToAsync(stream);
 
-        return $"/uploads/products/{fileName}";
+        return $"/uploads/{folder}/{fileName}";
     }
+
+    public Task<string> SaveProductImageAsync(IFormFile file) =>
+        SaveImageAsync(file, "products");
+
+    public Task<string> SaveOfferImageAsync(IFormFile file) =>
+        SaveImageAsync(file, "offers");
 
     public void DeleteIfExists(string? imageUrl)
     {

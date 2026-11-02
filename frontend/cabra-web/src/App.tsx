@@ -6,15 +6,16 @@ import { ShopLayout } from './layouts/ShopLayout'
 import { AdminLayout } from './layouts/AdminLayout'
 import { HomePage } from './pages/HomePage'
 import { OffersPage } from './pages/OffersPage'
-import { CategoryPage } from './pages/CategoryPage'
+import { ProductsPage } from './pages/ProductsPage'
 import { ProductPage } from './pages/ProductPage'
-import { SearchPage } from './pages/SearchPage'
+import { SizeGuidePage } from './pages/SizeGuidePage'
+import { ContactPage } from './pages/ContactPage'
 import { LoginPage } from './pages/LoginPage'
 import { RegisterPage } from './pages/RegisterPage'
 import { AdminDashboard } from './pages/admin/AdminDashboard'
-import { AdminCategories } from './pages/admin/AdminCategories'
-import { AdminSubCategories } from './pages/admin/AdminSubCategories'
 import { AdminProducts } from './pages/admin/AdminProducts'
+import { AdminOffers } from './pages/admin/AdminOffers'
+import { AdminContact } from './pages/admin/AdminContact'
 
 export default function App() {
   return (
@@ -25,9 +26,10 @@ export default function App() {
             <Route element={<ShopLayout />}>
               <Route index element={<HomePage />} />
               <Route path="ofertas" element={<OffersPage />} />
-              <Route path="categoria/:slug" element={<CategoryPage />} />
+              <Route path="productos" element={<ProductsPage />} />
               <Route path="producto/:id" element={<ProductPage />} />
-              <Route path="buscar" element={<SearchPage />} />
+              <Route path="guia-de-talles" element={<SizeGuidePage />} />
+              <Route path="contacto" element={<ContactPage />} />
               <Route path="login" element={<LoginPage />} />
               <Route path="registro" element={<RegisterPage />} />
             </Route>
@@ -35,9 +37,9 @@ export default function App() {
             <Route element={<AdminRoute />}>
               <Route path="admin" element={<AdminLayout />}>
                 <Route index element={<AdminDashboard />} />
-                <Route path="categorias" element={<AdminCategories />} />
-                <Route path="subcategorias" element={<AdminSubCategories />} />
                 <Route path="productos" element={<AdminProducts />} />
+                <Route path="ofertas" element={<AdminOffers />} />
+                <Route path="mensajes" element={<AdminContact />} />
               </Route>
             </Route>
 

@@ -1,64 +1,99 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { catalogApi } from '../../api/catalog'
 import { imageUrl } from '../../api/client'
 import { useAuth } from '../../context/AuthContext'
-import type { CategoryDto, ProductDto } from '../../types'
+import { ALL_SIZES, type ProductDto } from '../../types'
 import './AdminTables.css'
 
 const emptyForm = {
   name: '',
   code: '',
+  color: '',
+  description: '',
   price: 0,
   stock: 0,
-  color1: '',
-  color2: '',
-  color3: '',
-  color4: '',
-  hasOffer: false,
-  offerPercent: 0,
+  availableSizes: [] as number[],
   isActive: true,
-  subCategoryId: 0,
 }
 
 export function AdminProducts() {
   const { token } = useAuth()
-  const [categories, setCategories] = useState<CategoryDto[]>([])
   const [products, setProducts] = useState<ProductDto[]>([])
   const [form, setForm] = useState(emptyForm)
   const [editingId, setEditingId] = useState<number | null>(null)
-  const [imageFiles, setImageFiles] = useState<(File | null)[]>([null, null, null])
+  const [imageFiles, setImageFiles] = useState<(File | null)[]>([null, null, null, null, null])
+  const [priceError, setPriceError] = useState('')
+
+  const imagePreviews = useMemo(
+    () => imageFiles.map((file) => (file ? URL.createObjectURL(file) : null)),
+    [imageFiles],
+  )
+
+  useEffect(() => {
+    return () => {
+      imagePreviews.forEach((url) => {
+        if (url) URL.revokeObjectURL(url)
+      })
+    }
+  }, [imagePreviews])
 
   const load = () => {
-    catalogApi.getCategories().then((cats) => {
-      setCategories(cats)
-      const firstSub = cats[0]?.subCategories[0]
-      if (firstSub && !form.subCategoryId) {
-        setForm((f) => ({ ...f, subCategoryId: firstSub.id }))
-      }
-    })
-    if (token) {
-      catalogApi.getProducts({ includeInactive: true }, token).then(setProducts)
-    }
+    if (!token) return
+    catalogApi.getProducts({ includeInactive: true }, token).then(setProducts)
   }
 
   useEffect(() => { load() }, [token])
 
-  const allSubs = categories.flatMap((c) =>
-    c.subCategories.map((s) => ({ ...s, categoryName: c.name })),
-  )
+  const allSizesSelected = form.availableSizes.length === ALL_SIZES.length
+
+  const toggleSize = (size: number) => {
+    setForm((f) => ({
+      ...f,
+      availableSizes: f.availableSizes.includes(size)
+        ? f.availableSizes.filter((s) => s !== size)
+        : [...f.availableSizes, size].sort((a, b) => a - b),
+    }))
+  }
+
+  const toggleAllSizes = () => {
+    setForm((f) => ({
+      ...f,
+      availableSizes: allSizesSelected ? [] : [...ALL_SIZES],
+    }))
+  }
+
+  const setImageSlot = (slot: number, file: File | null) => {
+    setImageFiles((prev) => {
+      const next = [...prev]
+      next[slot] = file
+      return next
+    })
+  }
+
+  const resetForm = () => {
+    setEditingId(null)
+    setForm(emptyForm)
+    setImageFiles([null, null, null, null, null])
+    setPriceError('')
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!token) return
+
+    const price = Number(form.price)
+    if (!price || price <= 0) {
+      setPriceError('El precio debe ser mayor a 0.')
+      return
+    }
+    setPriceError('')
+
     const payload = {
       ...form,
-      price: Number(form.price),
+      price,
       stock: Number(form.stock),
-      offerPercent: Number(form.offerPercent),
-      color1: form.color1 || null,
-      color2: form.color2 || null,
-      color3: form.color3 || null,
-      color4: form.color4 || null,
+      color: form.color || null,
+      description: form.description || null,
     }
     try {
       let product: ProductDto
@@ -67,14 +102,12 @@ export function AdminProducts() {
       } else {
         product = await catalogApi.createProduct(payload, token)
       }
-      for (let slot = 0; slot < 3; slot++) {
+      for (let slot = 0; slot < 5; slot++) {
         if (imageFiles[slot]) {
-          await catalogApi.uploadImage(product.id, imageFiles[slot]!, token, slot + 1)
+          await catalogApi.uploadProductImage(product.id, imageFiles[slot]!, token, slot + 1)
         }
       }
-      setForm(emptyForm)
-      setEditingId(null)
-      setImageFiles([null, null, null])
+      resetForm()
       load()
     } catch (err: unknown) {
       alert(err instanceof Error ? err.message : 'Error al guardar')
@@ -86,18 +119,15 @@ export function AdminProducts() {
     setForm({
       name: p.name,
       code: p.code,
+      color: p.color ?? '',
+      description: p.description ?? '',
       price: p.price,
       stock: p.stock,
-      color1: p.color1 ?? '',
-      color2: p.color2 ?? '',
-      color3: p.color3 ?? '',
-      color4: p.color4 ?? '',
-      hasOffer: p.hasOffer,
-      offerPercent: p.offerPercent,
+      availableSizes: [...p.availableSizes],
       isActive: p.isActive,
-      subCategoryId: p.subCategoryId,
     })
-    setImageFiles([null, null, null])
+    setImageFiles([null, null, null, null, null])
+    setPriceError('')
   }
 
   const handleDelete = async (id: number) => {
@@ -106,20 +136,11 @@ export function AdminProducts() {
     load()
   }
 
-  const setImageFile = (slot: number, file: File | null) => {
-    setImageFiles((prev) => {
-      const next = [...prev]
-      next[slot] = file
-      return next
-    })
-  }
-
   return (
     <div>
-      <h1 className="page-title">Productos</h1>
-
-      <form className="admin-product-form" onSubmit={handleSubmit}>
-        <div className="admin-product-form__grid">
+      <h1>Productos</h1>
+      <form className="admin-form" onSubmit={handleSubmit}>
+        <div className="admin-form__row">
           <div className="form-group">
             <label>Nombre</label>
             <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
@@ -129,91 +150,120 @@ export function AdminProducts() {
             <input value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} required />
           </div>
           <div className="form-group">
-            <label>Subcategoría</label>
-            <select
-              value={form.subCategoryId}
-              onChange={(e) => setForm({ ...form, subCategoryId: Number(e.target.value) })}
-              required
-            >
-              {allSubs.map((s) => (
-                <option key={s.id} value={s.id}>{s.categoryName} — {s.name}</option>
-              ))}
-            </select>
+            <label>Color</label>
+            <input value={form.color} onChange={(e) => setForm({ ...form, color: e.target.value })} />
           </div>
+        </div>
+        <div className="form-group">
+          <label>Descripción</label>
+          <textarea
+            value={form.description}
+            onChange={(e) => setForm({ ...form, description: e.target.value })}
+            rows={3}
+          />
+        </div>
+        <div className="admin-form__row">
           <div className="form-group">
             <label>Precio</label>
-            <input type="number" step="0.01" value={form.price} onChange={(e) => setForm({ ...form, price: Number(e.target.value) })} required />
+            <input
+              type="number"
+              step="0.01"
+              min="0.01"
+              value={form.price || ''}
+              onChange={(e) => {
+                setForm({ ...form, price: Number(e.target.value) })
+                if (priceError) setPriceError('')
+              }}
+              required
+            />
+            {priceError && <p className="error-msg">{priceError}</p>}
           </div>
           <div className="form-group">
             <label>Stock</label>
             <input type="number" value={form.stock} onChange={(e) => setForm({ ...form, stock: Number(e.target.value) })} required />
           </div>
-          <div className="form-group">
-            <label>Color 1</label>
-            <input value={form.color1} onChange={(e) => setForm({ ...form, color1: e.target.value })} />
-          </div>
-          <div className="form-group">
-            <label>Color 2</label>
-            <input value={form.color2} onChange={(e) => setForm({ ...form, color2: e.target.value })} />
-          </div>
-          <div className="form-group">
-            <label>Color 3</label>
-            <input value={form.color3} onChange={(e) => setForm({ ...form, color3: e.target.value })} />
-          </div>
-          <div className="form-group">
-            <label>Color 4</label>
-            <input value={form.color4} onChange={(e) => setForm({ ...form, color4: e.target.value })} />
-          </div>
-          <div className="form-group">
-            <label>
-              <input type="checkbox" checked={form.hasOffer} onChange={(e) => setForm({ ...form, hasOffer: e.target.checked })} />
-              {' '}Tiene oferta
+          <div className="form-group form-group--checkbox">
+            <label className="admin-checkbox">
+              <input
+                type="checkbox"
+                checked={form.isActive}
+                onChange={(e) => setForm({ ...form, isActive: e.target.checked })}
+              />
+              <span>Activo</span>
             </label>
           </div>
-          {form.hasOffer && (
-            <div className="form-group">
-              <label>% Descuento</label>
-              <input type="number" step="0.01" value={form.offerPercent} onChange={(e) => setForm({ ...form, offerPercent: Number(e.target.value) })} />
-            </div>
-          )}
-          <div className="form-group">
-            <label>
-              <input type="checkbox" checked={form.isActive} onChange={(e) => setForm({ ...form, isActive: e.target.checked })} />
-              {' '}Activo
-            </label>
+        </div>
+
+        <div className="form-group">
+          <label>Talles disponibles</label>
+          <div className="admin-sizes">
+            {ALL_SIZES.map((size) => (
+              <label key={size} className="admin-sizes__chip">
+                <input
+                  type="checkbox"
+                  checked={form.availableSizes.includes(size)}
+                  onChange={() => toggleSize(size)}
+                />
+                {size}
+              </label>
+            ))}
+            <button type="button" className="btn btn-outline admin-sizes__all" onClick={toggleAllSizes}>
+              {allSizesSelected ? 'Quitar todos' : 'Seleccionar todos'}
+            </button>
           </div>
-          {[0, 1, 2].map((slot) => (
-            <div className="form-group" key={slot}>
-              <label>Imagen {slot + 1}{slot === 0 ? ' (principal)' : ''}</label>
-              <input type="file" accept="image/*" onChange={(e) => setImageFile(slot, e.target.files?.[0] ?? null)} />
+        </div>
+
+        <div className="admin-form__row">
+          {[0, 1, 2, 3, 4].map((slot) => (
+            <div className="form-group admin-image-slot" key={slot}>
+              <label>Imagen {slot + 1}</label>
+              <input
+                type="file"
+                accept="image/*"
+                onChange={(e) => setImageSlot(slot, e.target.files?.[0] ?? null)}
+              />
+              {imagePreviews[slot] ? (
+                <img src={imagePreviews[slot]!} alt={`Vista previa ${slot + 1}`} className="admin-image-preview" />
+              ) : (
+                <div className="admin-image-preview admin-image-preview--empty">Sin imagen</div>
+              )}
             </div>
           ))}
         </div>
-        <div style={{ marginTop: '1rem', display: 'flex', gap: '0.5rem' }}>
-          <button type="submit" className="btn btn-primary">{editingId ? 'Actualizar' : 'Crear producto'}</button>
+
+        <div className="admin-form__actions">
+          <button type="submit" className="btn btn-primary admin-form__submit">
+            {editingId ? 'Actualizar' : 'Crear'} producto
+          </button>
           {editingId && (
-            <button type="button" className="btn btn-outline" onClick={() => { setEditingId(null); setForm(emptyForm); setImageFiles([null, null, null]) }}>
+            <button type="button" className="btn btn-outline" onClick={resetForm}>
               Cancelar
             </button>
           )}
         </div>
       </form>
 
-      <table className="admin-table" style={{ marginTop: '2rem' }}>
+      <table className="admin-table">
         <thead>
           <tr>
-            <th>Img</th><th>Nombre</th><th>Cod</th><th>Precio</th><th>Stock</th><th>Oferta</th><th></th>
+            <th>Img</th>
+            <th>Nombre</th>
+            <th>Color</th>
+            <th>Talles</th>
+            <th>Precio</th>
+            <th>Stock</th>
+            <th></th>
           </tr>
         </thead>
         <tbody>
           {products.map((p) => (
             <tr key={p.id}>
               <td><img src={imageUrl(p.imageUrl)} alt="" className="admin-thumb" /></td>
-              <td>{p.name}</td>
-              <td>{p.code}</td>
-              <td>{p.finalPrice}</td>
+              <td>{p.name}<br /><small>{p.code}</small></td>
+              <td>{p.color ?? '—'}</td>
+              <td>{p.availableSizes.join(', ') || '—'}</td>
+              <td>{p.price}</td>
               <td>{p.stock}</td>
-              <td>{p.hasOffer ? `-${p.offerPercent}%` : '—'}</td>
               <td className="admin-table__actions">
                 <button type="button" onClick={() => startEdit(p)}>Editar</button>
                 <button type="button" className="danger" onClick={() => handleDelete(p.id)}>Eliminar</button>

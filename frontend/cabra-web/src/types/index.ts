@@ -11,43 +11,40 @@ export interface AuthResponse {
   user: UserDto
 }
 
-export interface SubCategoryDto {
-  id: number
-  categoryId: number
-  name: string
-  slug: string
-}
-
-export interface CategoryDto {
-  id: number
-  name: string
-  slug: string
-  subCategories: SubCategoryDto[]
-}
-
 export interface ProductDto {
   id: number
   name: string
   code: string
+  color: string | null
+  description: string | null
   price: number
-  finalPrice: number
   stock: number
+  availableSizes: number[]
   imageUrl: string | null
   imageUrl2: string | null
   imageUrl3: string | null
-  color1: string | null
-  color2: string | null
-  color3: string | null
-  color4: string | null
-  hasOffer: boolean
-  offerPercent: number
+  imageUrl4: string | null
+  imageUrl5: string | null
   isActive: boolean
-  subCategoryId: number
-  subCategoryName: string
-  subCategorySlug: string
-  categoryId: number
-  categoryName: string
-  categorySlug: string
+}
+
+export interface OfferDto {
+  id: number
+  title: string
+  description: string
+  imageUrl: string | null
+  isActive: boolean
+  createdAt: string
+}
+
+export interface ContactMessageDto {
+  id: number
+  name: string
+  email: string
+  phone: string | null
+  message: string
+  isRead: boolean
+  createdAt: string
 }
 
 export interface CartItem {
@@ -58,9 +55,12 @@ export interface CartItem {
   unitPrice: number
   imageUrl: string | null
   color?: string | null
+  size?: number | null
 }
 
-/** Unique cart line: same product + different color = separate lines */
-export function cartLineKey(productId: number, color?: string | null) {
-  return `${productId}::${color?.trim() || ''}`
+/** Unique cart line: same product + size (+ color) = separate lines */
+export function cartLineKey(productId: number, size?: number | null, color?: string | null) {
+  return `${productId}::${size ?? ''}::${color?.trim() || ''}`
 }
+
+export const ALL_SIZES = [36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46] as const

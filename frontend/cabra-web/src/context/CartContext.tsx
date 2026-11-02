@@ -16,17 +16,17 @@ interface CartContextValue {
   items: CartItem[]
   count: number
   subtotal: number
-  addItem: (product: ProductDto, quantity?: number, color?: string | null) => void
-  removeItem: (productId: number, color?: string | null) => void
-  updateQuantity: (productId: number, quantity: number, color?: string | null) => void
+  addItem: (product: ProductDto, quantity?: number, size?: number | null) => void
+  removeItem: (productId: number, size?: number | null, color?: string | null) => void
+  updateQuantity: (productId: number, quantity: number, size?: number | null, color?: string | null) => void
   clear: () => void
   checkoutWhatsApp: () => void
 }
 
 const CartContext = createContext<CartContextValue | null>(null)
 
-function sameLine(item: CartItem, productId: number, color?: string | null) {
-  return cartLineKey(item.productId, item.color) === cartLineKey(productId, color)
+function sameLine(item: CartItem, productId: number, size?: number | null, color?: string | null) {
+  return cartLineKey(item.productId, item.size, item.color) === cartLineKey(productId, size, color)
 }
 
 export function CartProvider({ children }: { children: ReactNode }) {
@@ -47,13 +47,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(items))
   }, [items])
 
-  const addItem = useCallback((product: ProductDto, quantity = 1, color?: string | null) => {
-    const selectedColor = color?.trim() || null
+  const addItem = useCallback((product: ProductDto, quantity = 1, size?: number | null) => {
+    const selectedSize = size ?? null
+    const color = product.color?.trim() || null
     setItems((prev) => {
-      const existing = prev.find((i) => sameLine(i, product.id, selectedColor))
+      const existing = prev.find((i) => sameLine(i, product.id, selectedSize, color))
       if (existing) {
         return prev.map((i) =>
-          sameLine(i, product.id, selectedColor)
+          sameLine(i, product.id, selectedSize, color)
             ? { ...i, quantity: i.quantity + quantity }
             : i,
         )
@@ -65,27 +66,31 @@ export function CartProvider({ children }: { children: ReactNode }) {
           name: product.name,
           code: product.code,
           quantity,
-          unitPrice: product.finalPrice,
+          unitPrice: product.price,
           imageUrl: product.imageUrl,
-          color: selectedColor,
+          color,
+          size: selectedSize,
         },
       ]
     })
   }, [])
 
-  const removeItem = useCallback((productId: number, color?: string | null) => {
-    setItems((prev) => prev.filter((i) => !sameLine(i, productId, color)))
+  const removeItem = useCallback((productId: number, size?: number | null, color?: string | null) => {
+    setItems((prev) => prev.filter((i) => !sameLine(i, productId, size, color)))
   }, [])
 
-  const updateQuantity = useCallback((productId: number, quantity: number, color?: string | null) => {
-    if (quantity < 1) {
-      setItems((prev) => prev.filter((i) => !sameLine(i, productId, color)))
-      return
-    }
-    setItems((prev) =>
-      prev.map((i) => (sameLine(i, productId, color) ? { ...i, quantity } : i)),
-    )
-  }, [])
+  const updateQuantity = useCallback(
+    (productId: number, quantity: number, size?: number | null, color?: string | null) => {
+      if (quantity < 1) {
+        setItems((prev) => prev.filter((i) => !sameLine(i, productId, size, color)))
+        return
+      }
+      setItems((prev) =>
+        prev.map((i) => (sameLine(i, productId, size, color) ? { ...i, quantity } : i)),
+      )
+    },
+    [],
+  )
 
   const clear = useCallback(() => setItems([]), [])
 

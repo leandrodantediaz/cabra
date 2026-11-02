@@ -1,14 +1,6 @@
 # Cabra
 
-Tienda online (monorepo) con React + ASP.NET Core 8 + SQL Server.
-
-Misma arquitectura que NgRegaleria: API REST + JWT, SPA con tienda y panel admin, imágenes en `wwwroot/uploads/products`.
-
-## Requisitos
-
-- [.NET 8 SDK](https://dotnet.microsoft.com/download)
-- [Node.js 20+](https://nodejs.org/)
-- SQL Server (instancia `localhost\MSSQLSERVER01`)
+Tienda online de zapatillas (monorepo): React + ASP.NET Core 8 + SQL Server.
 
 ## Estructura
 
@@ -16,45 +8,29 @@ Misma arquitectura que NgRegaleria: API REST + JWT, SPA con tienda y panel admin
 Cabra/
 ├── backend/Cabra.Api/     # API REST + JWT + Identity
 ├── frontend/cabra-web/    # Tienda + panel admin
-└── Resources/             # Brand assets (logo, etc.)
+└── Resources/             # Brand assets
 ```
 
 ## Base de datos
 
-Creá la base **en SQL Server Management Studio** (o `sqlcmd`) sobre la misma instancia:
+Servidor: `localhost\MSSQLSERVER01`  
+Base: `cabra`
 
-- Servidor: `localhost\MSSQLSERVER01`
-- Nombre de la base: `cabra`
+Al iniciar la API se aplican migraciones y se crea el admin.
 
-No hace falta crear tablas a mano: al iniciar la API se aplican migraciones y seed (roles, categorías iniciales, admin).
-
-Connection string en `backend/Cabra.Api/appsettings.json`:
-
-```
-Server=localhost\MSSQLSERVER01;Database=cabra;Trusted_Connection=True;TrustServerCertificate=True;
-```
-
-## Usuario admin (desarrollo)
+## Usuario admin
 
 | Campo | Valor |
 |-------|--------|
 | Email | `admin@cabra.com` |
 | Contraseña | `admin` |
 
-Los clientes se registran desde `/registro` (rol `Cliente`).
-
 ## Arranque local
-
-**Terminal 1 — API**
 
 ```powershell
 cd backend\Cabra.Api
 dotnet run
 ```
-
-API: http://localhost:5080
-
-**Terminal 2 — Frontend**
 
 ```powershell
 cd frontend\cabra-web
@@ -62,22 +38,17 @@ npm install
 npm run dev
 ```
 
-Tienda: http://localhost:5177
+- API: http://localhost:5080
+- Tienda: http://localhost:5177
 
-## Imágenes de productos
+## Tienda
 
-Se guardan sin recomprimir (misma lógica que NgRegaleria) en:
-
-`backend/Cabra.Api/wwwroot/uploads/products/{guid}{ext}`
-
-URL pública: `/uploads/products/...` (proxy Vite en desarrollo; same-origin en producción).
-
-Formatos: `.jpg`, `.jpeg`, `.png`, `.webp` — máx. 5 MB — hasta 3 slots por producto.
-
-## Funcionalidades
-
-- Tienda responsive con menú por categorías/subcategorías
-- Buscador, ofertas, ficha de producto
+- Inicio, Ofertas, Productos, Guía de talles, Contacto
+- Productos: hasta 5 imágenes + talles seleccionables (36–46)
+- Ofertas: imagen, título y descripción (admin)
+- Contacto: formulario guardado en DB (visible en admin)
 - Carrito → WhatsApp
-- Login JWT con roles `Admin` / `Cliente`
-- Panel admin: CRUD categorías, subcategorías, productos + imágenes
+
+## Imágenes
+
+`wwwroot/uploads/products` y `wwwroot/uploads/offers` — misma lógica que NgRegaleria (sin recomprimir, máx. 5 MB).

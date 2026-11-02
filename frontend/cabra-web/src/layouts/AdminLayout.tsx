@@ -9,14 +9,14 @@ export function AdminLayout() {
     <div className="admin">
       <aside className="admin-sidebar">
         <div className="admin-sidebar__brand">
-          <img src="/logo.jpeg" alt="Ng" />
+          <img src="/logo.jpeg" alt="Cabra" />
           <span>Admin</span>
         </div>
         <nav>
           <NavLink to="/admin" end>Dashboard</NavLink>
-          <NavLink to="/admin/categorias">Categorías</NavLink>
-          <NavLink to="/admin/subcategorias">Subcategorías</NavLink>
           <NavLink to="/admin/productos">Productos</NavLink>
+          <NavLink to="/admin/ofertas">Ofertas</NavLink>
+          <NavLink to="/admin/mensajes">Mensajes</NavLink>
         </nav>
         <div className="admin-sidebar__footer">
           <p>{user?.fullName}</p>

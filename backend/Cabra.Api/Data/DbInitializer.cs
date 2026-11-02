@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Cabra.Api.Constants;
 using Cabra.Api.Entities;
-using Cabra.Api.Helpers;
 
 namespace Cabra.Api.Data;
 
@@ -23,7 +22,6 @@ public static class DbInitializer
                 await roleManager.CreateAsync(new IdentityRole(role));
         }
 
-        await SeedCategoriesAsync(context);
         await SeedAdminAsync(userManager);
     }
 
@@ -48,38 +46,5 @@ public static class DbInitializer
 
         await userManager.CreateAsync(admin, "admin");
         await userManager.AddToRoleAsync(admin, AppRoles.Admin);
-    }
-
-    private static async Task SeedCategoriesAsync(ApplicationDbContext context)
-    {
-        if (await context.Categories.AnyAsync()) return;
-
-        // Categorías iniciales editables desde el panel admin
-        var data = new (string Category, string[] Subs)[]
-        {
-            ("Colección", new[] { "Novedades", "Destacados" }),
-            ("Ropa", new[] { "Remeras", "Pantalones", "Abrigos" }),
-            ("Accesorios", new[] { "Bolsos", "Cinturones", "Otros" })
-        };
-
-        foreach (var (catName, subs) in data)
-        {
-            var catSlug = SlugHelper.ToSlug(catName);
-            var category = new Category { Name = catName, Slug = catSlug };
-
-            foreach (var subName in subs)
-            {
-                var subSlug = $"{catSlug}-{SlugHelper.ToSlug(subName)}";
-                category.SubCategories.Add(new SubCategory
-                {
-                    Name = subName,
-                    Slug = subSlug
-                });
-            }
-
-            context.Categories.Add(category);
-        }
-
-        await context.SaveChangesAsync();
     }
 }

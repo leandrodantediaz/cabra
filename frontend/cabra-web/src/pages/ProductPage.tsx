@@ -12,8 +12,8 @@ export function ProductPage() {
   const { id } = useParams<{ id: string }>()
   const [product, setProduct] = useState<ProductDto | null>(null)
   const [qty, setQty] = useState(1)
-  const [selectedColor, setSelectedColor] = useState<string | null>(null)
-  const [colorError, setColorError] = useState(false)
+  const [selectedSize, setSelectedSize] = useState<number | null>(null)
+  const [sizeError, setSizeError] = useState(false)
   const [added, setAdded] = useState(false)
   const [activeImage, setActiveImage] = useState(0)
   const { addItem } = useCart()
@@ -23,28 +23,25 @@ export function ProductPage() {
     catalogApi.getProduct(Number(id)).then((p) => {
       setProduct(p)
       setActiveImage(0)
-      setSelectedColor(null)
-      setColorError(false)
+      setSelectedSize(null)
+      setSizeError(false)
       setQty(1)
     }).catch(console.error)
   }, [id])
 
   if (!product) return <div className="container"><p>Cargando...</p></div>
 
-  const colors = [product.color1, product.color2, product.color3, product.color4].filter(
-    (c): c is string => Boolean(c),
-  )
   const images = productImages(product)
-  const needsColor = colors.length > 0
+  const sizes = product.availableSizes ?? []
 
   const handleAdd = () => {
-    if (needsColor && !selectedColor) {
-      setColorError(true)
+    if (sizes.length > 0 && selectedSize == null) {
+      setSizeError(true)
       return
     }
-    addItem(product, qty, selectedColor)
+    addItem(product, qty, selectedSize)
     setAdded(true)
-    setColorError(false)
+    setSizeError(false)
     setTimeout(() => setAdded(false), 2500)
   }
 
@@ -52,7 +49,7 @@ export function ProductPage() {
     <div className="container product-page">
       <nav className="breadcrumbs">
         <Link to="/">Inicio</Link> |{' '}
-        <Link to={`/categoria/${product.categorySlug}`}>{product.categoryName}</Link> |{' '}
+        <Link to="/productos">Productos</Link> |{' '}
         {product.name}
       </nav>
 
@@ -80,39 +77,40 @@ export function ProductPage() {
         <div className="product-page__info">
           <p className="product-page__code">Cod {product.code}</p>
           <h1>{product.name}</h1>
-          <p className="product-page__price">
-            {product.hasOffer && (
-              <span className="product-page__old">{formatPrice(product.price)}</span>
-            )}
-            {formatPrice(product.finalPrice)}
-            {product.hasOffer && (
-              <span className="product-page__offer-badge">-{product.offerPercent}% OFF</span>
-            )}
-          </p>
+          {product.color && <p className="product-page__stock">Color: {product.color}</p>}
+          <p className="product-page__price">{formatPrice(product.price)}</p>
 
-          {needsColor && (
-            <div className="product-page__colors">
-              <strong>Elegí un color:</strong>
-              <div className="color-chips" role="group" aria-label="Colores disponibles">
-                {colors.map((c) => (
+          {product.description && (
+            <p className="product-page__stock">{product.description}</p>
+          )}
+
+          <div className="product-page__sizes">
+            <strong>Elegí un talle:</strong>
+            {sizes.length > 0 ? (
+              <div className="size-chips" role="group" aria-label="Talles disponibles">
+                {sizes.map((s) => (
                   <button
-                    key={c}
+                    key={s}
                     type="button"
-                    className={`color-chip ${selectedColor === c ? 'color-chip--selected' : ''}`}
+                    className={`size-chip ${selectedSize === s ? 'size-chip--selected' : ''}`}
                     onClick={() => {
-                      setSelectedColor(c)
-                      setColorError(false)
+                      setSelectedSize(s)
+                      setSizeError(false)
                     }}
                   >
-                    {c}
+                    {s}
                   </button>
                 ))}
               </div>
-              {colorError && (
-                <p className="product-page__color-error">Seleccioná un color para continuar</p>
-              )}
-            </div>
-          )}
+            ) : (
+              <p className="product-page__sizes-empty">
+                Este producto no tiene talles cargados. Consultanos por WhatsApp.
+              </p>
+            )}
+            {sizeError && (
+              <p className="product-page__color-error">Seleccioná un talle para continuar</p>
+            )}
+          </div>
 
           <p className="product-page__stock">
             {product.stock > 0 ? `${product.stock} en stock` : 'Sin stock'}

@@ -1,47 +1,55 @@
 namespace Cabra.Api.DTOs;
 
-public record SubCategoryDto(int Id, int CategoryId, string Name, string Slug);
-
-public record CategoryDto(int Id, string Name, string Slug, List<SubCategoryDto> SubCategories);
-
-public record CategoryCreateUpdateDto(string Name);
-
-public record SubCategoryCreateUpdateDto(string Name, int CategoryId);
-
 public record ProductDto(
     int Id,
     string Name,
     string Code,
+    string? Color,
+    string? Description,
     decimal Price,
-    decimal FinalPrice,
     int Stock,
+    List<int> AvailableSizes,
     string? ImageUrl,
     string? ImageUrl2,
     string? ImageUrl3,
-    string? Color1,
-    string? Color2,
-    string? Color3,
-    string? Color4,
-    bool HasOffer,
-    decimal OfferPercent,
-    bool IsActive,
-    int SubCategoryId,
-    string SubCategoryName,
-    string SubCategorySlug,
-    int CategoryId,
-    string CategoryName,
-    string CategorySlug);
+    string? ImageUrl4,
+    string? ImageUrl5,
+    bool IsActive);
 
 public record ProductCreateUpdateDto(
     string Name,
     string Code,
+    string? Color,
+    string? Description,
     decimal Price,
     int Stock,
-    string? Color1,
-    string? Color2,
-    string? Color3,
-    string? Color4,
-    bool HasOffer,
-    decimal OfferPercent,
+    List<int> AvailableSizes,
+    bool IsActive);
+
+public record OfferDto(
+    int Id,
+    string Title,
+    string Description,
+    string? ImageUrl,
     bool IsActive,
-    int SubCategoryId);
+    DateTime CreatedAt);
+
+public record OfferCreateUpdateDto(
+    string Title,
+    string Description,
+    bool IsActive);
+
+public record ContactMessageDto(
+    int Id,
+    string Name,
+    string Email,
+    string? Phone,
+    string Message,
+    bool IsRead,
+    DateTime CreatedAt);
+
+public record ContactCreateDto(
+    string Name,
+    string Email,
+    string? Phone,
+    string Message);
