@@ -1,0 +1,28 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+
+# Node
+node_modules/
+dist/
+*.local
+
+# Uploads (keep folder structure)
+backend/Cabra.Api/wwwroot/uploads/products/*
+!backend/Cabra.Api/wwwroot/uploads/products/.gitkeep
+
+# Nested accidental clone
+/cabra/
+
+# IDE / OS
+.idea/
+.DS_Store
+Thumbs.db
+
+# Env
+.env
+.env.*
+appsettings.*.local.json

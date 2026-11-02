@@ -1,0 +1,95 @@
+.admin-stat-card {
+  background: var(--white);
+  padding: 1.5rem 2rem;
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.admin-stat-card span {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.admin-stat-card strong {
+  font-size: 2rem;
+  color: var(--pink-darker);
+}
+
+.admin-form-inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.admin-form-inline input,
+.admin-form-inline select {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  min-width: 180px;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--white);
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+
+.admin-table th,
+.admin-table td {
+  padding: 0.75rem 1rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.9rem;
+}
+
+.admin-table th {
+  background: var(--pink-light);
+  color: var(--pink-darker);
+  font-weight: 600;
+}
+
+.admin-table__actions {
+  white-space: nowrap;
+}
+
+.admin-table__actions button {
+  background: none;
+  border: none;
+  color: var(--pink-dark);
+  cursor: pointer;
+  margin-right: 0.5rem;
+  text-decoration: underline;
+  font-size: 0.85rem;
+}
+
+.admin-table__actions button.danger {
+  color: #c0392b;
+}
+
+.admin-thumb {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+.admin-product-form {
+  background: var(--white);
+  padding: 1.5rem;
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+}
+
+.admin-product-form__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 1rem;
+}

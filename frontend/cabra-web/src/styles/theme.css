@@ -1,0 +1,47 @@
+:root {
+  /* Black & white base; blue + beige for accents */
+  --pink-primary: #3d5a80;
+  --pink-dark: #111111;
+  --pink-darker: #000000;
+  --pink-light: #f3eee6;
+  --pink-bg: #ffffff;
+  --accent-blue: #3d5a80;
+  --accent-beige: #f3eee6;
+  --text: #111111;
+  --text-muted: #666666;
+  --white: #ffffff;
+  --border: #e5e5e5;
+  --shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  --header-height: 140px;
+  --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  color: var(--text);
+  background: var(--pink-bg);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+input, select, textarea {
+  font-family: inherit;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}

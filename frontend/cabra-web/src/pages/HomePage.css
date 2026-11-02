@@ -1,0 +1,38 @@
+.home-page {
+  min-height: 50vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, var(--pink-light) 0%, var(--pink-bg) 100%);
+}
+
+.home-page__inner {
+  text-align: center;
+  padding: 3rem 1rem;
+}
+
+.home-page__logo {
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  margin: 0 auto 1.5rem;
+  object-fit: cover;
+  background: var(--white);
+  box-shadow: var(--shadow);
+}
+
+.home-page h1 {
+  color: var(--pink-darker);
+  font-size: 1.75rem;
+  margin: 0 0 0.5rem;
+}
+
+.home-page__tagline {
+  color: var(--text-muted);
+  margin: 0 0 2rem;
+}
+
+.home-page__cta {
+  font-size: 1rem;
+  padding: 0.85rem 2rem;
+}
