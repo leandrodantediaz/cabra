@@ -1,20 +1,42 @@
-import { useState } from 'react'
-import { Link, NavLink, Outlet } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, NavLink, Outlet, useSearchParams } from 'react-router-dom'
+import { catalogApi } from '../api/catalog'
 import { useAuth } from '../context/AuthContext'
 import { useCart } from '../context/CartContext'
+import { useSettings } from '../context/SettingsContext'
 import { formatPrice } from '../utils/format'
+import { setWhatsAppNumber } from '../utils/whatsapp'
 import { CartDrawer } from '../components/CartDrawer'
 import { WhatsAppFab } from '../components/WhatsAppFab'
 import { ShopFooter } from '../components/ShopFooter'
+import type { CategoryDto } from '../types'
 import './ShopLayout.css'
 
 export function ShopLayout() {
   const [cartOpen, setCartOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [openCatId, setOpenCatId] = useState<number | null>(null)
+  const [categories, setCategories] = useState<CategoryDto[]>([])
+  const [searchParams] = useSearchParams()
   const { user, logout, isAdmin } = useAuth()
   const { count, subtotal } = useCart()
+  const { settings } = useSettings()
 
-  const closeMenu = () => setMenuOpen(false)
+  const activeCategory = searchParams.get('category')
+  const activeSubcategory = searchParams.get('subcategory')
+
+  useEffect(() => {
+    setWhatsAppNumber(settings.whatsAppNumber)
+  }, [settings.whatsAppNumber])
+
+  useEffect(() => {
+    catalogApi.getCategories().then(setCategories).catch(console.error)
+  }, [])
+
+  const closeMenu = () => {
+    setMenuOpen(false)
+    setOpenCatId(null)
+  }
 
   return (
     <div className="shop">
@@ -87,9 +109,50 @@ export function ShopLayout() {
             </button>
             <NavLink to="/" end onClick={closeMenu}>Inicio</NavLink>
             <NavLink to="/ofertas" onClick={closeMenu}>Ofertas</NavLink>
-            <NavLink to="/productos" onClick={closeMenu}>Productos</NavLink>
             <NavLink to="/guia-de-talles" onClick={closeMenu}>Guía de talles</NavLink>
             <NavLink to="/contacto" onClick={closeMenu}>Contacto</NavLink>
+
+            {categories.map((cat) => (
+              <div
+                key={cat.id}
+                className={`shop-nav__dropdown ${openCatId === cat.id ? 'shop-nav__dropdown--open' : ''}`}
+                onMouseEnter={() => setOpenCatId(cat.id)}
+                onMouseLeave={() => setOpenCatId((id) => (id === cat.id ? null : id))}
+              >
+                <Link
+                  to={`/productos?category=${encodeURIComponent(cat.slug)}`}
+                  className={activeCategory === cat.slug ? 'active' : undefined}
+                  onClick={(e) => {
+                    if (window.matchMedia('(max-width: 900px)').matches && cat.subCategories.length > 0) {
+                      e.preventDefault()
+                      setOpenCatId((id) => (id === cat.id ? null : cat.id))
+                      return
+                    }
+                    closeMenu()
+                  }}
+                >
+                  {cat.name}
+                </Link>
+                {cat.subCategories.length > 0 && (
+                  <div className="shop-nav__submenu">
+                    {cat.subCategories.map((sub) => (
+                      <Link
+                        key={sub.id}
+                        to={`/productos?category=${encodeURIComponent(cat.slug)}&subcategory=${encodeURIComponent(sub.slug)}`}
+                        className={
+                          activeCategory === cat.slug && activeSubcategory === sub.slug
+                            ? 'active'
+                            : undefined
+                        }
+                        onClick={closeMenu}
+                      >
+                        {sub.name}
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ))}
           </div>
         </nav>
       </header>

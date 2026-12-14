@@ -1,12 +1,16 @@
+import { useSettings } from '../context/SettingsContext'
 import { contactMessage, openWhatsApp } from '../utils/whatsapp'
 import './WhatsAppFab.css'
 
 export function WhatsAppFab() {
+  const { settings } = useSettings()
+  if (!settings.whatsAppNumber) return null
+
   return (
     <button
       type="button"
       className="whatsapp-fab"
-      onClick={() => openWhatsApp(contactMessage())}
+      onClick={() => openWhatsApp(contactMessage(), settings.whatsAppNumber)}
       aria-label="Contactar por WhatsApp"
       title="WhatsApp"
     >

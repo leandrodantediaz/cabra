@@ -35,5 +35,11 @@ public static class ProductMapper
         p.ImageUrl3,
         p.ImageUrl4,
         p.ImageUrl5,
-        p.IsActive);
+        p.IsActive,
+        p.SubCategoryId,
+        p.SubCategory?.Name,
+        p.SubCategory?.Slug,
+        p.SubCategory?.CategoryId,
+        p.SubCategory?.Category?.Name,
+        p.SubCategory?.Category?.Slug);
 }

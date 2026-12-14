@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { catalogApi } from '../../api/catalog'
 import { imageUrl } from '../../api/client'
 import { useAuth } from '../../context/AuthContext'
-import { ALL_SIZES, type ProductDto } from '../../types'
+import { ALL_SIZES, type CategoryDto, type ProductDto } from '../../types'
 import './AdminTables.css'
 
 const emptyForm = {
@@ -14,11 +14,13 @@ const emptyForm = {
   stock: 0,
   availableSizes: [] as number[],
   isActive: true,
+  subCategoryId: '' as number | '',
 }
 
 export function AdminProducts() {
   const { token } = useAuth()
   const [products, setProducts] = useState<ProductDto[]>([])
+  const [categories, setCategories] = useState<CategoryDto[]>([])
   const [form, setForm] = useState(emptyForm)
   const [editingId, setEditingId] = useState<number | null>(null)
   const [imageFiles, setImageFiles] = useState<(File | null)[]>([null, null, null, null, null])
@@ -40,9 +42,20 @@ export function AdminProducts() {
   const load = () => {
     if (!token) return
     catalogApi.getProducts({ includeInactive: true }, token).then(setProducts)
+    catalogApi.getCategories(true, token).then(setCategories)
   }
 
   useEffect(() => { load() }, [token])
+
+  const subOptions = useMemo(
+    () => categories.flatMap((c) =>
+      c.subCategories.map((s) => ({
+        id: s.id,
+        label: `${c.name} — ${s.name}`,
+      })),
+    ),
+    [categories],
+  )
 
   const allSizesSelected = form.availableSizes.length === ALL_SIZES.length
 
@@ -89,11 +102,15 @@ export function AdminProducts() {
     setPriceError('')
 
     const payload = {
-      ...form,
+      name: form.name,
+      code: form.code,
       price,
       stock: Number(form.stock),
+      availableSizes: form.availableSizes,
+      isActive: form.isActive,
       color: form.color || null,
       description: form.description || null,
+      subCategoryId: form.subCategoryId === '' ? null : Number(form.subCategoryId),
     }
     try {
       let product: ProductDto
@@ -125,6 +142,7 @@ export function AdminProducts() {
       stock: p.stock,
       availableSizes: [...p.availableSizes],
       isActive: p.isActive,
+      subCategoryId: p.subCategoryId ?? '',
     })
     setImageFiles([null, null, null, null, null])
     setPriceError('')
@@ -163,6 +181,23 @@ export function AdminProducts() {
           />
         </div>
         <div className="admin-form__row">
+          <div className="form-group">
+            <label>Subcategoría (opcional)</label>
+            <select
+              value={form.subCategoryId === '' ? '' : String(form.subCategoryId)}
+              onChange={(e) =>
+                setForm({
+                  ...form,
+                  subCategoryId: e.target.value === '' ? '' : Number(e.target.value),
+                })
+              }
+            >
+              <option value="">Sin subcategoría</option>
+              {subOptions.map((s) => (
+                <option key={s.id} value={s.id}>{s.label}</option>
+              ))}
+            </select>
+          </div>
           <div className="form-group">
             <label>Precio</label>
             <input
@@ -248,6 +283,7 @@ export function AdminProducts() {
           <tr>
             <th>Img</th>
             <th>Nombre</th>
+            <th>Categoría</th>
             <th>Color</th>
             <th>Talles</th>
             <th>Precio</th>
@@ -260,6 +296,11 @@ export function AdminProducts() {
             <tr key={p.id}>
               <td><img src={imageUrl(p.imageUrl)} alt="" className="admin-thumb" /></td>
               <td>{p.name}<br /><small>{p.code}</small></td>
+              <td>
+                {p.categoryName || p.subCategoryName
+                  ? `${p.categoryName ?? ''}${p.subCategoryName ? ` / ${p.subCategoryName}` : ''}`
+                  : '—'}
+              </td>
               <td>{p.color ?? '—'}</td>
               <td>{p.availableSizes.join(', ') || '—'}</td>
               <td>{p.price}</td>

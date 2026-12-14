@@ -3,6 +3,7 @@ namespace Cabra.Api.Entities;
 public class Product
 {
     public int Id { get; set; }
+    public int? SubCategoryId { get; set; }
     public string Name { get; set; } = string.Empty;
     public string Code { get; set; } = string.Empty;
     public string? Color { get; set; }
@@ -18,4 +19,5 @@ public class Product
     public string? ImageUrl5 { get; set; }
     public bool IsActive { get; set; } = true;
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public SubCategory? SubCategory { get; set; }
 }

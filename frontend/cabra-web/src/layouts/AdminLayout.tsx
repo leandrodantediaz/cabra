@@ -15,6 +15,9 @@ export function AdminLayout() {
         <nav>
           <NavLink to="/admin" end>Dashboard</NavLink>
           <NavLink to="/admin/productos">Productos</NavLink>
+          <NavLink to="/admin/categorias">Categorías</NavLink>
+          <NavLink to="/admin/videos">Videos inicio</NavLink>
+          <NavLink to="/admin/redes">Redes y WhatsApp</NavLink>
           <NavLink to="/admin/ofertas">Ofertas</NavLink>
           <NavLink to="/admin/mensajes">Mensajes</NavLink>
         </nav>

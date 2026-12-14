@@ -19,12 +19,36 @@ public class ProductsController(
     public async Task<ActionResult<List<ProductDto>>> GetAll(
         [FromQuery] string? search,
         [FromQuery] string? sort,
+        [FromQuery] string? category,
+        [FromQuery] string? subcategory,
         [FromQuery] bool includeInactive = false)
     {
-        var query = db.Products.AsQueryable();
+        var query = db.Products
+            .Include(p => p.SubCategory)!
+            .ThenInclude(s => s!.Category)
+            .AsQueryable();
 
         if (!includeInactive)
             query = query.Where(p => p.IsActive);
+
+        if (!string.IsNullOrWhiteSpace(category))
+        {
+            var cat = category.Trim().ToLower();
+            query = query.Where(p =>
+                p.SubCategory != null &&
+                p.SubCategory.Category != null &&
+                p.SubCategory.Category.IsActive &&
+                (p.SubCategory.Category.Slug == cat || p.SubCategory.Category.Name.ToLower() == cat));
+        }
+
+        if (!string.IsNullOrWhiteSpace(subcategory))
+        {
+            var sub = subcategory.Trim().ToLower();
+            query = query.Where(p =>
+                p.SubCategory != null &&
+                p.SubCategory.IsActive &&
+                (p.SubCategory.Slug == sub || p.SubCategory.Name.ToLower() == sub));
+        }
 
         if (!string.IsNullOrWhiteSpace(search))
         {
@@ -49,7 +73,10 @@ public class ProductsController(
     [HttpGet("{id:int}")]
     public async Task<ActionResult<ProductDto>> GetById(int id)
     {
-        var product = await db.Products.FirstOrDefaultAsync(p => p.Id == id);
+        var product = await db.Products
+            .Include(p => p.SubCategory)!
+            .ThenInclude(s => s!.Category)
+            .FirstOrDefaultAsync(p => p.Id == id);
         if (product == null || (!product.IsActive && !User.IsInRole(AppRoles.Admin)))
             return NotFound();
 
@@ -60,9 +87,20 @@ public class ProductsController(
     [HttpPost]
     public async Task<ActionResult<ProductDto>> Create([FromBody] ProductCreateUpdateDto dto)
     {
+        if (dto.SubCategoryId.HasValue)
+        {
+            var exists = await db.SubCategories.AnyAsync(s => s.Id == dto.SubCategoryId.Value);
+            if (!exists) return BadRequest(new { message = "La subcategoría no existe." });
+        }
+
         var product = MapFromDto(new Product(), dto);
         db.Products.Add(product);
         await db.SaveChangesAsync();
+
+        await db.Entry(product).Reference(p => p.SubCategory).LoadAsync();
+        if (product.SubCategory != null)
+            await db.Entry(product.SubCategory).Reference(s => s.Category).LoadAsync();
+
         return Ok(ProductMapper.ToDto(product));
     }
 
@@ -70,11 +108,25 @@ public class ProductsController(
     [HttpPut("{id:int}")]
     public async Task<ActionResult<ProductDto>> Update(int id, [FromBody] ProductCreateUpdateDto dto)
     {
-        var product = await db.Products.FirstOrDefaultAsync(p => p.Id == id);
+        var product = await db.Products
+            .Include(p => p.SubCategory)!
+            .ThenInclude(s => s!.Category)
+            .FirstOrDefaultAsync(p => p.Id == id);
         if (product == null) return NotFound();
+
+        if (dto.SubCategoryId.HasValue)
+        {
+            var exists = await db.SubCategories.AnyAsync(s => s.Id == dto.SubCategoryId.Value);
+            if (!exists) return BadRequest(new { message = "La subcategoría no existe." });
+        }
 
         MapFromDto(product, dto);
         await db.SaveChangesAsync();
+
+        await db.Entry(product).Reference(p => p.SubCategory).LoadAsync();
+        if (product.SubCategory != null)
+            await db.Entry(product.SubCategory).Reference(s => s.Category).LoadAsync();
+
         return Ok(ProductMapper.ToDto(product));
     }
 
@@ -99,7 +151,10 @@ public class ProductsController(
         if (slot is < 1 or > 5)
             return BadRequest(new { message = "El slot de imagen debe ser entre 1 y 5." });
 
-        var product = await db.Products.FirstOrDefaultAsync(p => p.Id == id);
+        var product = await db.Products
+            .Include(p => p.SubCategory)!
+            .ThenInclude(s => s!.Category)
+            .FirstOrDefaultAsync(p => p.Id == id);
         if (product == null) return NotFound();
 
         var current = GetImageUrl(product, slot);
@@ -151,6 +206,7 @@ public class ProductsController(
         product.Stock = dto.Stock;
         product.AvailableSizes = ProductMapper.SerializeSizes(dto.AvailableSizes);
         product.IsActive = dto.IsActive;
+        product.SubCategoryId = dto.SubCategoryId is > 0 ? dto.SubCategoryId : null;
         return product;
     }
 }

@@ -1,7 +1,20 @@
-export const WHATSAPP_NUMBER = '5491162503221'
+let whatsAppNumber = '5491121651188'
 
-export function openWhatsApp(message: string) {
-  const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`
+export function setWhatsAppNumber(number: string) {
+  const digits = (number || '').replace(/\D/g, '')
+  if (digits) whatsAppNumber = digits
+}
+
+export function getWhatsAppNumber() {
+  return whatsAppNumber
+}
+
+/** @deprecated prefer getWhatsAppNumber() — kept for compatibility */
+export const WHATSAPP_NUMBER = '5491121651188'
+
+export function openWhatsApp(message: string, number?: string) {
+  const phone = (number || whatsAppNumber).replace(/\D/g, '') || whatsAppNumber
+  const url = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`
   window.open(url, '_blank', 'noopener,noreferrer')
 }
 

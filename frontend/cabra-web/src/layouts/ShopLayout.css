@@ -229,7 +229,7 @@
 }
 
 .shop-nav__dropdown:hover .shop-nav__submenu,
-.shop-nav--open .shop-nav__submenu {
+.shop-nav__dropdown--open .shop-nav__submenu {
   display: block;
 }
 
@@ -244,6 +244,11 @@
 
 .shop-nav__submenu a:hover {
   background: var(--pink-light);
+}
+
+.shop-nav__submenu a.active {
+  border-bottom-color: var(--pink-darker);
+  font-weight: 700;
 }
 
 .shop-main {

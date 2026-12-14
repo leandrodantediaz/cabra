@@ -1,14 +1,11 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { catalogApi } from '../api/catalog'
-import { WHATSAPP_NUMBER } from '../utils/whatsapp'
+import { useSettings } from '../context/SettingsContext'
 import './ContactPage.css'
 
-const INSTAGRAM = 'https://www.instagram.com/cabra.argentina/'
-const TIKTOK = 'https://www.tiktok.com/@cabra.argentina?_r=1&_t=ZS-9B4fcJhJ2ww'
-const MAPS_URL = 'https://maps.app.goo.gl/yT9LSbKFtcYTqPzp8'
-
 export function ContactPage() {
+  const { settings } = useSettings()
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [phone, setPhone] = useState('')
@@ -46,26 +43,34 @@ export function ContactPage() {
         <div className="contact-page__info">
           <p>¡Completá el siguiente formulario y responderemos tu consulta a la brevedad!</p>
           <ul>
-            <li>
-              <a href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noopener noreferrer">
-                +54 9 11 6250-3221
-              </a>
-            </li>
-            <li>
-              <a href={MAPS_URL} target="_blank" rel="noopener noreferrer">
-                Elizalde 535, Gerli
-              </a>
-            </li>
-            <li>
-              <a href={INSTAGRAM} target="_blank" rel="noopener noreferrer">
-                Instagram @cabra.argentina
-              </a>
-            </li>
-            <li>
-              <a href={TIKTOK} target="_blank" rel="noopener noreferrer">
-                TikTok @cabra.argentina
-              </a>
-            </li>
+            {settings.whatsAppNumber && (
+              <li>
+                <a href={`https://wa.me/${settings.whatsAppNumber}`} target="_blank" rel="noopener noreferrer">
+                  {settings.whatsAppDisplay || settings.whatsAppNumber}
+                </a>
+              </li>
+            )}
+            {settings.mapsUrl && (
+              <li>
+                <a href={settings.mapsUrl} target="_blank" rel="noopener noreferrer">
+                  {settings.mapsLabel || 'Ubicación'}
+                </a>
+              </li>
+            )}
+            {settings.instagramUrl && (
+              <li>
+                <a href={settings.instagramUrl} target="_blank" rel="noopener noreferrer">
+                  Instagram
+                </a>
+              </li>
+            )}
+            {settings.tikTokUrl && (
+              <li>
+                <a href={settings.tikTokUrl} target="_blank" rel="noopener noreferrer">
+                  TikTok
+                </a>
+              </li>
+            )}
           </ul>
         </div>
 

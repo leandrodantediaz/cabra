@@ -11,6 +11,24 @@ export interface AuthResponse {
   user: UserDto
 }
 
+export interface SubCategoryDto {
+  id: number
+  categoryId: number
+  name: string
+  slug: string
+  sortOrder: number
+  isActive: boolean
+}
+
+export interface CategoryDto {
+  id: number
+  name: string
+  slug: string
+  sortOrder: number
+  isActive: boolean
+  subCategories: SubCategoryDto[]
+}
+
 export interface ProductDto {
   id: number
   name: string
@@ -26,6 +44,12 @@ export interface ProductDto {
   imageUrl4: string | null
   imageUrl5: string | null
   isActive: boolean
+  subCategoryId: number | null
+  subCategoryName: string | null
+  subCategorySlug: string | null
+  categoryId: number | null
+  categoryName: string | null
+  categorySlug: string | null
 }
 
 export interface OfferDto {
@@ -45,6 +69,27 @@ export interface ContactMessageDto {
   message: string
   isRead: boolean
   createdAt: string
+}
+
+export interface HomeMediaDto {
+  id: number
+  platform: string
+  title: string
+  embedUrl: string
+  sortOrder: number
+  isActive: boolean
+  createdAt: string
+}
+
+export interface SiteSettingsDto {
+  whatsAppNumber: string
+  whatsAppDisplay: string
+  instagramUrl: string
+  tikTokUrl: string
+  facebookUrl: string
+  mapsUrl: string
+  mapsEmbed: string
+  mapsLabel: string
 }
 
 export interface CartItem {

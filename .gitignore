@@ -29,3 +29,7 @@ Thumbs.db
 .env
 .env.*
 appsettings.*.local.json
+
+# Local publish output (contains prod secrets)
+/publish/
+/cabra-publish.zip

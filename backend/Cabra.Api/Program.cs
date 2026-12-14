@@ -46,6 +46,7 @@ builder.Services.AddAuthentication(options =>
 builder.Services.AddAuthorization();
 builder.Services.AddScoped<JwtTokenService>();
 builder.Services.AddScoped<ImageStorageService>();
+builder.Services.AddScoped<SiteSettingsService>();
 builder.Services.AddControllers();
 builder.Services.AddCors(options =>
 {

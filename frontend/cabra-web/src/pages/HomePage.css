@@ -39,17 +39,39 @@
   margin-top: 0.75rem;
 }
 
-.home-page__tiktok {
+.home-page__media {
   margin-top: 1.5rem;
   width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2.5rem;
+}
+
+.home-page__embed {
   display: flex;
   justify-content: center;
 }
 
-.home-page__tiktok iframe {
-  max-width: 100%;
+.home-page__embed iframe {
   border: 0;
   border-radius: 12px;
   overflow: hidden;
   background: #111;
+  max-width: 100%;
+}
+
+.home-page__embed--tiktok iframe {
+  width: 325px;
+  height: 578px;
+}
+
+.home-page__embed--youtube iframe {
+  width: min(560px, 92vw);
+  height: 315px;
+}
+
+.home-page__embed--instagram iframe {
+  width: min(400px, 92vw);
+  height: 520px;
 }
